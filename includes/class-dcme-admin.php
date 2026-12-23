@@ -165,14 +165,24 @@ class DCME_Admin {
 	}
 
 	/**
+	 * Version for an asset. Changes whenever the file does, so browsers never keep an outdated copy.
+	 *
+	 * @param string $file Path inside the assets folder.
+	 * @return string
+	 */
+	private static function asset_version( $file ) {
+		return DCME_VERSION . '.' . (int) filemtime( DCME_DIR . 'assets/' . $file );
+	}
+
+	/**
 	 * Load assets on plugin screens only.
 	 */
 	public static function assets() {
 		if ( ! self::current_screen() || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		wp_enqueue_style( 'dcme-admin', DCME_URL . 'assets/css/admin.css', array(), DCME_VERSION );
-		wp_enqueue_script( 'dcme-admin', DCME_URL . 'assets/js/admin.js', array(), DCME_VERSION, true );
+		wp_enqueue_style( 'dcme-admin', DCME_URL . 'assets/css/admin.css', array(), self::asset_version( 'css/admin.css' ) );
+		wp_enqueue_script( 'dcme-admin', DCME_URL . 'assets/js/admin.js', array(), self::asset_version( 'js/admin.js' ), true );
 
 		$nonces = array();
 		foreach ( array( 'users', 'posts', 'pages', 'comments', 'products' ) as $type ) {
