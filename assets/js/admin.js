@@ -184,6 +184,15 @@
 		} );
 	} );
 
+	/** Refresh a card after generating (dashboard counts or sidebar links), without reloading the page. */
+	async function updateCard( id ) {
+		const card = $( id );
+		try {
+			const page = await ( await fetch( window.location.href, { credentials: 'same-origin' } ) ).text();
+			card.replaceWith( new DOMParser().parseFromString( page, 'text/html' ).getElementById( id ) );
+		} catch ( error ) {} // The card is correct after the next page load anyway.
+	}
+
 	/* Generate forms */
 	document.querySelectorAll( '.dcme-generate' ).forEach( ( form ) => {
 		const submit = form.querySelector( '[type="submit"]' );
@@ -204,8 +213,16 @@
 			if ( submit.disabled ) {
 				return;
 			}
-			const fields = new FormData( form );
-			const total = Math.min( 1000, Math.max( 1, parseInt( fields.get( 'count' ), 10 ) || 1 ) );
+			// A tab form is one step. A Quick start set is a list of steps.
+			const set = form.querySelector( '[data-steps]:checked' );
+			const steps = ( set ? JSON.parse( set.dataset.steps ) : [ { type: form.dataset.type, count: new FormData( form ).get( 'count' ) } ] ).map( ( step ) => {
+				const fields = set ? new FormData() : new FormData( form );
+				if ( set ) {
+					Object.entries( step ).forEach( ( [ key, value ] ) => fields.set( key, value ) );
+				}
+				return { type: step.type, count: Math.min( 1000, Math.max( 1, parseInt( step.count, 10 ) || 1 ) ), fields };
+			} );
+			const total = steps.reduce( ( sum, step ) => sum + step.count, 0 );
 			let made = 0;
 			let failure = '';
 			const show = () => {
@@ -221,16 +238,21 @@
 			busy( true );
 			show();
 
-			while ( made < total && ! stopped ) {
-				fields.set( 'remaining', total - made );
-				try {
-					made += ( await request( 'generate', form.dataset.type, fields ) ).created;
-				} catch ( error ) {
-					made += error.created || 0;
-					failure = error.message;
-					break;
+			for ( const step of steps ) {
+				let left = step.count;
+				while ( left > 0 && ! stopped && ! failure ) {
+					let created = 0;
+					step.fields.set( 'remaining', left );
+					try {
+						created = ( await request( 'generate', step.type, step.fields ) ).created;
+					} catch ( error ) {
+						created = error.created || 0;
+						failure = error.message;
+					}
+					made += created;
+					left -= created;
+					show();
 				}
-				show();
 			}
 
 			busy( false );
@@ -242,8 +264,30 @@
 				: fill( made < total ? i18n.stopped : i18n.created, made );
 			result.querySelector( 'a' ).hidden = ! made;
 			result.hidden = false;
+			if ( made ) {
+				updateCard( set ? 'dcme-counts' : 'dcme-see' );
+			}
 		} );
 	} );
+
+	/* Help: copy the site details */
+	const copy = $( 'dcme-copy' );
+	if ( copy ) {
+		const text = copy.textContent;
+		copy.addEventListener( 'click', async () => {
+			const details = $( 'dcme-system' );
+			try {
+				await navigator.clipboard.writeText( details.value );
+			} catch ( error ) { // Sites without HTTPS have no clipboard access.
+				details.select();
+				document.execCommand( 'copy' );
+			}
+			copy.textContent = copy.dataset.done;
+			setTimeout( () => {
+				copy.textContent = text;
+			}, 2000 );
+		} );
+	}
 
 	const samePrice = $( 'dcme-products-same_price' );
 	if ( samePrice ) {

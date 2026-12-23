@@ -118,6 +118,10 @@ class DCME_Cleaner {
 		if ( $id === $me || ( is_multisite() && is_super_admin( $id ) ) ) {
 			return false;
 		}
+		// Respect sites that protect certain accounts, such as administrators, from certain users.
+		if ( ! current_user_can( is_multisite() ? 'remove_user' : 'delete_user', $id ) ) {
+			return false;
+		}
 		$deleted = wp_delete_user( $id, $me );
 		// On multisite the call above only removes the user from this site.
 		if ( $deleted && is_multisite() && current_user_can( 'manage_network_users' ) && ! get_blogs_of_user( $id, true ) ) {

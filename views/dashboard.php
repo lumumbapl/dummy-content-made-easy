@@ -30,7 +30,7 @@ $dcme_terms  = DCME_Data::count( 'terms' );
 	<svg class="dcme-welcome__art" viewBox="0 0 180 130" fill="none" aria-hidden="true"><rect x="44" y="8" width="122" height="88" rx="10" fill="#99F6E4"/><rect x="16" y="28" width="122" height="94" rx="10" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="2"/><rect x="30" y="42" width="38" height="30" rx="5" fill="#5EEAD4"/><path d="M34 68l10-13 7 8 5-5 8 10z" fill="#0F766E"/><rect x="76" y="44" width="48" height="7" rx="3" fill="#5EEAD4"/><rect x="76" y="57" width="36" height="5" rx="2" fill="#99F6E4"/><rect x="30" y="82" width="94" height="6" rx="2" fill="#99F6E4"/><rect x="30" y="94" width="76" height="6" rx="2" fill="#99F6E4"/><rect x="30" y="106" width="86" height="6" rx="2" fill="#99F6E4"/><circle cx="152" cy="24" r="14" fill="#0F766E"/><path d="M152 17.500v13M145.500 24h13" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></svg>
 </div>
 
-<div class="dcme-card">
+<div class="dcme-card" id="dcme-counts">
 	<div class="dcme-card__head"><span class="dashicons dashicons-chart-bar" aria-hidden="true"></span><h2><?php esc_html_e( 'Dummy content on this site', 'dummy-content-made-easy' ); ?></h2></div>
 	<?php foreach ( DCME_Admin::tabs( 'generate' ) as $dcme_key => $dcme_label ) : ?>
 		<?php $dcme_count = DCME_Data::count( $dcme_key ); ?>

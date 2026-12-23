@@ -120,8 +120,9 @@ class DCME_Generator {
 			$email = $args['emails'][ array_rand( $args['emails'] ) ];
 			$name  = self::name_from_email( $email );
 		} else {
-			$name  = DCME_Text::pick( DCME_Text::FIRST_NAMES )[0] . ' ' . DCME_Text::pick( DCME_Text::LAST_NAMES )[0];
-			$email = strtolower( str_replace( ' ', '.', $name ) ) . wp_rand( 100, 99999 ) . '@example.com';
+			$name = DCME_Text::pick( DCME_Text::FIRST_NAMES )[0] . ' ' . DCME_Text::pick( DCME_Text::LAST_NAMES )[0];
+			// Unguessable on purpose: WordPress can publish a visitor's comment without approval when the name and email match an approved one.
+			$email = strtolower( str_replace( ' ', '.', $name ) ) . '.' . bin2hex( random_bytes( 8 ) ) . '@example.com';
 		}
 
 		$parent = $args['replies'] && wp_rand( 1, 100 ) <= 35 ? self::comment_to_answer( $post->ID ) : null;

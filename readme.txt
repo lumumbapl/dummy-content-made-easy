@@ -31,6 +31,7 @@ Dummy Content Made Easy fills a test site with realistic content in seconds and 
 
 **Also included**
 
+* Quick start: fill a blog, a shop or a large site with one click
 * Searchable, sortable lists of everything you generated
 * Work is done in small batches with a progress bar, so large jobs do not time out
 * Toolbar shortcuts for quick cleanup
@@ -79,7 +80,11 @@ Yes. Each site in the network manages its own dummy content.
 
 == Credits ==
 
-Inspired by and based on the feature set of [WP Dummy Content Generator](https://wordpress.org/plugins/wp-dummy-content-generator/) by Deepak Anand, licensed under GPLv2 or later. The code and the bundled images in this plugin are new and are licensed under GPLv2 or later.
+Inspired by and based on the feature set of [WP Dummy Content Generator](https://wordpress.org/plugins/wp-dummy-content-generator/) by Deepak Anand, licensed under GPLv2 or later. The code in this plugin is new and is licensed under GPLv2 or later.
+
+Post photos: from the [WordPress Photo Directory](https://wordpress.org/photos/), released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Cropped, resized and compressed.
+
+Product images: illustrations made for this plugin, licensed under GPLv2 or later.
 
 == Changelog ==
 

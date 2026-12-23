@@ -41,12 +41,22 @@ $dcme_social = array(
 					<p data-panel="<?php echo esc_attr( $dcme_key ); ?>"<?php echo $dcme_key === $dcme_opened ? '' : ' hidden'; ?>><?php echo esc_html( $dcme_tips[ $dcme_key ] ); ?></p>
 				<?php endforeach; ?>
 			</div>
-			<div class="dcme-review">
-				<span class="dcme-review__icon" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M10 15s-7-4.500-7-9a5 5 0 0 1 7-4.580A5 5 0 0 1 17 6c0 4.500-7 9-7 9z"/></svg></span>
-				<h3><?php esc_html_e( 'Enjoying Dummy Content Made Easy?', 'dummy-content-made-easy' ); ?></h3>
-				<p><?php esc_html_e( 'A review on WordPress.org helps other developers and testers find the plugin. It takes less than a minute!', 'dummy-content-made-easy' ); ?></p>
-				<a class="dcme-btn dcme-btn--primary" href="https://wordpress.org/support/plugin/dummy-content-made-easy/reviews/#new-post" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Write a review', 'dummy-content-made-easy' ); ?></a>
-			</div>
+			<?php
+			if ( 'dashboard' === $dcme_screen ) {
+				require DCME_DIR . 'views/quick-start.php';
+			} else {
+				require DCME_DIR . 'views/cards.php';
+			}
+			if ( 'dashboard' !== $dcme_screen && ! class_exists( 'Debug_Log_Inspector' ) ) { // No need to suggest a plugin that is already active.
+				?>
+				<div class="dcme-side">
+					<h3><?php esc_html_e( 'Testing a site?', 'dummy-content-made-easy' ); ?></h3>
+					<p><?php esc_html_e( 'Debug Log Inspector shows in the admin bar when a plugin you are monitoring writes errors to the debug log.', 'dummy-content-made-easy' ); ?></p>
+					<a class="dcme-btn dcme-btn--ghost" href="https://wordpress.org/plugins/lumiblog-debug-log-inspector/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'View the plugin', 'dummy-content-made-easy' ); ?></a>
+				</div>
+				<?php
+			}
+			?>
 		</aside>
 	</div>
 
@@ -79,8 +89,8 @@ $dcme_social = array(
 		<nav aria-label="<?php esc_attr_e( 'Plugin links', 'dummy-content-made-easy' ); ?>">
 			<a href="https://lumumbas-blog.co.ke/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'My blog', 'dummy-content-made-easy' ); ?></a><span>/</span>
 			<a href="https://lumumbas-blog.co.ke/contact/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Support', 'dummy-content-made-easy' ); ?></a><span>/</span>
-			<a href="https://lumumbas-blog.co.ke/terms-and-conditions/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Terms of Service', 'dummy-content-made-easy' ); ?></a><span>/</span>
-			<a href="https://lumumbas-blog.co.ke/privacy-policy/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Privacy Policy', 'dummy-content-made-easy' ); ?></a>
+			<a href="https://github.com/lumumbapl/dummy-content-made-easy/issues" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Report an issue', 'dummy-content-made-easy' ); ?></a><span>/</span>
+			<a href="https://wordpress.org/support/plugin/dummy-content-made-easy/reviews/#new-post" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Leave a review', 'dummy-content-made-easy' ); ?></a>
 		</nav>
 		<div class="dcme-social">
 			<?php foreach ( $dcme_social as $dcme_item ) : ?>

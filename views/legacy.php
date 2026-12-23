@@ -1,6 +1,6 @@
 <?php
 /**
- * Warning about data left by WP Dummy Content Generator. Shown on the dashboard and Clean Up.
+ * Warning about data left by WP Dummy Content Generator. Shown on the dashboard and Manage Content.
  *
  * @package dummy-content-made-easy
  */

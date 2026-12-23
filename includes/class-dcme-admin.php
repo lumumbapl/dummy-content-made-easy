@@ -74,6 +74,91 @@ class DCME_Admin {
 	}
 
 	/**
+	 * Ready-made sets for the Quick start card. Each step is a normal generate request.
+	 *
+	 * @return array<string,array{label:string,text:string,steps:array}>
+	 */
+	public static function quick_sets() {
+		$recent = wp_date( 'Y-m-d', time() - 90 * DAY_IN_SECONDS );
+		$year   = wp_date( 'Y-m-d', time() - YEAR_IN_SECONDS );
+		$sets   = array(
+			'blog'  => array(
+				'label' => __( 'Blog', 'dummy-content-made-easy' ),
+				'text'  => __( '20 posts with images, 5 pages, 5 authors and 40 comments', 'dummy-content-made-easy' ),
+				'steps' => array(
+					array(
+						'type'  => 'users',
+						'count' => 5,
+						'role'  => 'author',
+						'bio'   => 1,
+					),
+					array(
+						'type'      => 'posts',
+						'count'     => 20,
+						'post_type' => 'post',
+						'from'      => $recent,
+						'images'    => 1,
+						'terms'     => 1,
+					),
+					array(
+						'type'  => 'pages',
+						'count' => 5,
+					),
+					array(
+						'type'    => 'comments',
+						'count'   => 40,
+						'where'   => 'random',
+						'replies' => 1,
+					),
+				),
+			),
+			'shop'  => array(
+				'label' => __( 'Shop', 'dummy-content-made-easy' ),
+				'text'  => __( '30 products with images, 10 of them on sale, 5 pages and 10 customers', 'dummy-content-made-easy' ),
+				'steps' => array(
+					array(
+						'type'   => 'products',
+						'count'  => 20,
+						'images' => 1,
+					),
+					array(
+						'type'   => 'products',
+						'count'  => 10,
+						'images' => 1,
+						'sale'   => 1,
+					),
+					array(
+						'type'  => 'pages',
+						'count' => 5,
+					),
+					array(
+						'type'  => 'users',
+						'count' => 10,
+						'role'  => 'customer',
+					),
+				),
+			),
+			'large' => array(
+				'label' => __( 'Large site', 'dummy-content-made-easy' ),
+				'text'  => __( '500 posts over the past year, without images, to test speed and pagination', 'dummy-content-made-easy' ),
+				'steps' => array(
+					array(
+						'type'      => 'posts',
+						'count'     => 500,
+						'post_type' => 'post',
+						'from'      => $year,
+						'terms'     => 1,
+					),
+				),
+			),
+		);
+		if ( ! DCME_Data::has_woocommerce() ) {
+			unset( $sets['shop'] );
+		}
+		return $sets;
+	}
+
+	/**
 	 * The tab to show first. Comes from the URL, so a reload stays on the same tab.
 	 *
 	 * @param string $screen Screen key.
@@ -175,6 +260,72 @@ class DCME_Admin {
 	}
 
 	/**
+	 * Front-end pages that show generated content of a type.
+	 *
+	 * @param string $type Tab key: posts, pages, comments, users or products.
+	 * @return array<string,string> Label => URL. Empty when nothing can be viewed yet.
+	 */
+	public static function site_links( $type ) {
+		$ids = DCME_Data::page( 'comments' === $type ? 'posts' : $type, '', '', 'desc', 1, 50 ); // Newest first.
+		if ( 'users' === $type ) {
+			return $ids ? array( __( 'Author page', 'dummy-content-made-easy' ) => get_author_posts_url( $ids[0] ) ) : array();
+		}
+		if ( 'comments' === $type ) {
+			foreach ( DCME_Data::page( 'comments', '', '', 'desc', 1, 1 ) as $id ) {
+				return array( __( 'Newest dummy comment', 'dummy-content-made-easy' ) => get_comment_link( $id ) );
+			}
+			return array();
+		}
+
+		$id = 0;
+		foreach ( $ids as $candidate ) {
+			if ( 'publish' === get_post_status( $candidate ) ) { // Skips scheduled and trashed items.
+				$id = $candidate;
+				break;
+			}
+		}
+		if ( ! $id ) {
+			return array();
+		}
+		if ( 'pages' === $type ) {
+			return array( __( 'Newest dummy page', 'dummy-content-made-easy' ) => get_permalink( $id ) );
+		}
+
+		$post_type = get_post_type( $id );
+		$product   = 'products' === $type;
+		$links     = array(
+			( $product ? __( 'Newest dummy product', 'dummy-content-made-easy' ) : __( 'Newest dummy post', 'dummy-content-made-easy' ) ) => get_permalink( $id ),
+			( $product ? __( 'Shop page', 'dummy-content-made-easy' ) : __( 'Post list', 'dummy-content-made-easy' ) ) => get_post_type_archive_link( $post_type ),
+		);
+		foreach ( get_object_taxonomies( $post_type, 'objects' ) as $taxonomy ) {
+			$terms = $taxonomy->public && $taxonomy->show_ui ? get_the_terms( $id, $taxonomy->name ) : false;
+			if ( is_array( $terms ) ) {
+				/* translators: 1: taxonomy name, such as Category. 2: term name. */
+				$links[ sprintf( __( '%1$s: %2$s', 'dummy-content-made-easy' ), $taxonomy->labels->singular_name, $terms[0]->name ) ] = get_term_link( $terms[0] );
+			}
+		}
+		$links[ __( 'Search results', 'dummy-content-made-easy' ) ] = add_query_arg( 'post_type', $post_type, get_search_link( strtok( get_the_title( $id ), ' ' ) ) );
+		return array_filter( $links, 'is_string' );
+	}
+
+	/**
+	 * Site details for bug reports. Nothing private: no addresses, names or keys.
+	 *
+	 * @return string
+	 */
+	public static function system_info() {
+		$lines = array(
+			'Dummy Content Made Easy: ' . DCME_VERSION,
+			'WordPress: ' . get_bloginfo( 'version' ) . ( is_multisite() ? ' (multisite)' : '' ),
+			'PHP: ' . PHP_VERSION,
+			'WooCommerce: ' . ( defined( 'WC_VERSION' ) ? WC_VERSION : 'not active' ),
+			'Theme: ' . wp_get_theme()->get( 'Name' ) . ' ' . wp_get_theme()->get( 'Version' ),
+			'Memory limit: ' . ini_get( 'memory_limit' ),
+		);
+		return implode( "\n", $lines );
+	}
+
+	/**
 	 * Load assets on plugin screens only.
 	 */
 	public static function assets() {
@@ -210,7 +361,7 @@ class DCME_Admin {
 					/* translators: %s: number deleted. */
 					'deleted'  => __( 'Done. %s deleted.', 'dummy-content-made-easy' ),
 					/* translators: %s: number kept. */
-					'kept'     => __( '%s kept because they are still in use.', 'dummy-content-made-easy' ),
+					'kept'     => __( '%s kept because they are still in use or protected.', 'dummy-content-made-easy' ),
 					'none'     => __( 'No matches', 'dummy-content-made-easy' ),
 					'error'    => __( 'Something went wrong. Reload the page and try again.', 'dummy-content-made-easy' ),
 				),
