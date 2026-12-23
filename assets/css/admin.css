@@ -209,6 +209,11 @@
 .dcme-footer nav { font-size: 12px; color: #8c8f94; }
 .dcme-wrap .dcme-footer nav a { padding: 0 4px; color: var(--muted); text-decoration: none; }
 .dcme-wrap .dcme-footer nav a:hover { color: var(--dcme); }
+.dcme-social { display: flex; justify-content: center; gap: 22px; margin-top: 18px; }
+.dcme-social a { display: flex; padding: 2px; border-radius: 4px; }
+.dcme-wrap .dcme-social a { color: #a7aaad; transition: color .15s; }
+.dcme-wrap .dcme-social a:hover, .dcme-wrap .dcme-social a:focus { color: var(--dcme); }
+.dcme-social svg { color: inherit; vertical-align: 0; }
 
 @media screen and (max-width: 1100px) {
 	.dcme-grid { grid-template-columns: minmax(0, 1fr); }
